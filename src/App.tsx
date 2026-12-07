@@ -145,6 +145,7 @@ export default function App() {
   function handleAddProduct(data: {
     name: string;
     price: number;
+    costPrice?: number;
     stock: number;
     barcode?: string;
   }): Product {
@@ -152,6 +153,7 @@ export default function App() {
       id: generateId('prod'),
       name: data.name,
       price: data.price,
+      costPrice: data.costPrice,
       stock: Math.max(0, data.stock),
       barcode: data.barcode,
     };
@@ -164,7 +166,7 @@ export default function App() {
 
   function handleUpdateProduct(
     productId: string,
-    data: { name: string; price: number; stock: number; barcode?: string }
+    data: { name: string; price: number; costPrice?: number; stock: number; barcode?: string }
   ) {
     setStore((prev) => ({
       ...prev,
@@ -174,6 +176,7 @@ export default function App() {
               ...p,
               name: data.name,
               price: data.price,
+              costPrice: data.costPrice,
               stock: Math.max(0, data.stock),
               barcode: data.barcode,
             }
@@ -377,6 +380,7 @@ export default function App() {
         {activeTab === 'rekap' && (
           <RekapView
             storeName={displayStoreName}
+            products={store.products}
             transactions={store.transactions}
             kasbonPayments={store.kasbonPayments}
             onOpenDataModal={() => setDataModalOpen(true)}

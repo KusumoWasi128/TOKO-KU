@@ -6,6 +6,7 @@ export interface Product {
   id: string;
   name: string;
   price: number;
+  costPrice?: number;
   stock: number;
   barcode?: string;
 }
@@ -22,6 +23,7 @@ export interface CartItem {
   productId: string;
   name: string;
   price: number;
+  costPrice?: number;
   qty: number;
 }
 

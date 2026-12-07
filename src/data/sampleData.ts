@@ -9,22 +9,22 @@ function daysAgoISO(daysAgo: number, hour = 10, minute = 15): string {
 
 export function createSampleData(): StoreState {
   const products = [
-    { id: 'prod_1', name: 'Beras Pulen 5 kg', price: 72000, stock: 14 },
-    { id: 'prod_2', name: 'Minyak Goreng 1 L', price: 18500, stock: 18 },
-    { id: 'prod_3', name: 'Gula Pasir 1 kg', price: 17500, stock: 4 },
-    { id: 'prod_4', name: 'Telur Ayam 1 kg', price: 29000, stock: 9 },
-    { id: 'prod_5', name: 'Indomie Goreng', price: 3500, stock: 42 },
-    { id: 'prod_6', name: 'Kopi Kapal Api Sachet (Isi 10)', price: 16000, stock: 11 },
-    { id: 'prod_7', name: 'Gas Elpiji 3 kg', price: 22000, stock: 3 },
-    { id: 'prod_8', name: 'Galon Isi Ulang', price: 6000, stock: 15 },
-    { id: 'prod_9', name: 'Kecap Manis Sedang', price: 12000, stock: 10 },
-    { id: 'prod_10', name: 'Teh Celup Kotak', price: 7500, stock: 12 },
-    { id: 'prod_11', name: 'Sabun Mandi Batang', price: 4500, stock: 2 },
-    { id: 'prod_12', name: 'Detergen Bubuk 700 gr', price: 19000, stock: 8 },
-    { id: 'prod_13', name: 'Air Mineral 600 ml', price: 4000, stock: 24 },
-    { id: 'prod_14', name: 'Susu Kental Manis Kaleng', price: 13500, stock: 7 },
-    { id: 'prod_15', name: 'Tepung Terigu 1 kg', price: 13000, stock: 10 },
-    { id: 'prod_16', name: 'Roti Tawar', price: 15000, stock: 0 },
+    { id: 'prod_1', name: 'Beras Pulen 5 kg', price: 72000, costPrice: 66000, stock: 14 },
+    { id: 'prod_2', name: 'Minyak Goreng 1 L', price: 18500, costPrice: 16500, stock: 18 },
+    { id: 'prod_3', name: 'Gula Pasir 1 kg', price: 17500, costPrice: 15500, stock: 4 },
+    { id: 'prod_4', name: 'Telur Ayam 1 kg', price: 29000, costPrice: 26500, stock: 9 },
+    { id: 'prod_5', name: 'Indomie Goreng', price: 3500, costPrice: 2900, stock: 42 },
+    { id: 'prod_6', name: 'Kopi Kapal Api Sachet (Isi 10)', price: 16000, costPrice: 14000, stock: 11 },
+    { id: 'prod_7', name: 'Gas Elpiji 3 kg', price: 22000, costPrice: 19000, stock: 3 },
+    { id: 'prod_8', name: 'Galon Isi Ulang', price: 6000, costPrice: 4000, stock: 15 },
+    { id: 'prod_9', name: 'Kecap Manis Sedang', price: 12000, costPrice: 10500, stock: 10 },
+    { id: 'prod_10', name: 'Teh Celup Kotak', price: 7500, costPrice: 6200, stock: 12 },
+    { id: 'prod_11', name: 'Sabun Mandi Batang', price: 4500, costPrice: 3600, stock: 2 },
+    { id: 'prod_12', name: 'Detergen Bubuk 700 gr', price: 19000, costPrice: 16500, stock: 8 },
+    { id: 'prod_13', name: 'Air Mineral 600 ml', price: 4000, costPrice: 2800, stock: 24 },
+    { id: 'prod_14', name: 'Susu Kental Manis Kaleng', price: 13500, costPrice: 11800, stock: 7 },
+    { id: 'prod_15', name: 'Tepung Terigu 1 kg', price: 13000, costPrice: 11000, stock: 10 },
+    { id: 'prod_16', name: 'Roti Tawar', price: 15000, costPrice: 12500, stock: 0 },
   ];
 
   const customers = [
@@ -200,6 +200,14 @@ export function createSampleData(): StoreState {
     { productId: 'prod_13', name: 'Air Mineral 600 ml', price: 4000, qty: 1 },
   ];
   transactions[6].total = 52000;
+
+  const costByProductId = new Map(products.map((p) => [p.id, p.costPrice]));
+  for (const tx of transactions) {
+    tx.items = tx.items.map((item) => ({
+      ...item,
+      costPrice: costByProductId.get(item.productId),
+    }));
+  }
 
   const kasbonPayments = [
     {

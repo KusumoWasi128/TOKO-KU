@@ -16,10 +16,16 @@ import { ProductFormModal } from './ProductFormModal';
 
 interface ProdukViewProps {
   products: Product[];
-  onAddProduct: (data: { name: string; price: number; stock: number; barcode?: string }) => void;
+  onAddProduct: (data: {
+    name: string;
+    price: number;
+    costPrice?: number;
+    stock: number;
+    barcode?: string;
+  }) => void;
   onUpdateProduct: (
     productId: string,
-    data: { name: string; price: number; stock: number; barcode?: string }
+    data: { name: string; price: number; costPrice?: number; stock: number; barcode?: string }
   ) => void;
   onQuickRestock: (productId: string, delta: number) => void;
   onDeleteProduct: (productId: string) => void;
@@ -82,7 +88,7 @@ export function ProdukView({
       {/* HEADER PRODUK */}
       <section className="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-stone-900">Daftar Produk Warung</h1>
+          <h1 className="text-2xl font-extrabold text-stone-900">Daftar Produk Toko</h1>
           <p className="text-sm text-stone-500 mt-0.5">
             <span className="tabular-nums font-semibold text-stone-700">
               {products.length} barang
@@ -267,6 +273,16 @@ export function ProdukView({
                           <span className="text-stone-600 tabular-nums">
                             Stok: <strong className="text-stone-800">{product.stock}</strong>
                           </span>
+                        )}
+                        {product.costPrice !== undefined && (
+                          <>
+                            <span aria-hidden="true" className="text-stone-400">
+                              ·
+                            </span>
+                            <span className="text-xs text-stone-600 tabular-nums">
+                              Modal: <strong className="text-stone-800">{formatRupiah(product.costPrice)}</strong>
+                            </span>
+                          </>
                         )}
                         {product.barcode && (
                           <>

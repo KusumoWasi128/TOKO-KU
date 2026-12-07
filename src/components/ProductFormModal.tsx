@@ -9,7 +9,13 @@ interface ProductFormModalProps {
   initialProduct?: Product | null;
   initialBarcode?: string;
   onClose: () => void;
-  onSave: (data: { name: string; price: number; stock: number; barcode?: string }) => void;
+  onSave: (data: {
+    name: string;
+    price: number;
+    costPrice?: number;
+    stock: number;
+    barcode?: string;
+  }) => void;
 }
 
 export function ProductFormModal({
@@ -20,6 +26,7 @@ export function ProductFormModal({
   onSave,
 }: ProductFormModalProps) {
   const [name, setName] = useState('');
+  const [costPriceDigits, setCostPriceDigits] = useState('');
   const [priceDigits, setPriceDigits] = useState('');
   const [stockDigits, setStockDigits] = useState('');
   const [barcode, setBarcode] = useState('');
@@ -29,6 +36,9 @@ export function ProductFormModal({
   useEffect(() => {
     if (isOpen) {
       setName(initialProduct?.name ?? '');
+      setCostPriceDigits(
+        initialProduct?.costPrice !== undefined ? String(initialProduct.costPrice) : ''
+      );
       setPriceDigits(initialProduct ? String(initialProduct.price) : '');
       setStockDigits(initialProduct ? String(initialProduct.stock) : '10');
       setBarcode(initialProduct?.barcode ?? initialBarcode ?? '');
@@ -39,8 +49,11 @@ export function ProductFormModal({
 
   if (!isOpen) return null;
 
+  const costPriceNum = parseDigits(costPriceDigits);
+  const hasCostPrice = costPriceDigits.trim().length > 0;
   const priceNum = parseDigits(priceDigits);
   const stockNum = parseDigits(stockDigits);
+  const profitPerUnit = hasCostPrice && priceNum > 0 ? priceNum - costPriceNum : null;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -56,6 +69,7 @@ export function ProductFormModal({
     onSave({
       name: trimmed,
       price: priceNum,
+      costPrice: hasCostPrice ? costPriceNum : undefined,
       stock: stockNum,
       barcode: barcode.trim() || undefined,
     });
@@ -69,9 +83,9 @@ export function ProductFormModal({
         aria-modal="true"
         aria-labelledby="product-modal-title"
       >
-        <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 overflow-hidden">
-          <div className="sm:hidden w-10 h-1.5 bg-stone-300 rounded-full mx-auto mt-3" />
-          <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100">
+        <div className="w-full sm:max-w-md max-h-[92vh] flex flex-col bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 overflow-hidden">
+          <div className="sm:hidden w-10 h-1.5 bg-stone-300 rounded-full mx-auto mt-3 shrink-0" />
+          <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 shrink-0">
             <h2 id="product-modal-title" className="text-lg font-bold text-stone-900">
               {initialProduct ? 'Ubah Produk' : 'Tambah Produk Baru'}
             </h2>
@@ -85,7 +99,7 @@ export function ProductFormModal({
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
             <div>
               <label
                 htmlFor="prod-barcode"
@@ -138,6 +152,32 @@ export function ProductFormModal({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label
+                  htmlFor="prod-cost-price"
+                  className="block text-sm font-semibold text-stone-800 mb-1.5"
+                >
+                  Harga modal <span className="font-normal text-stone-500 text-xs">(opsional)</span>
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-stone-500">
+                    Rp
+                  </span>
+                  <input
+                    id="prod-cost-price"
+                    type="text"
+                    inputMode="numeric"
+                    value={costPriceDigits ? new Intl.NumberFormat('id-ID').format(costPriceNum) : ''}
+                    onChange={(e) => {
+                      setCostPriceDigits(e.target.value.replace(/\D/g, ''));
+                      setError('');
+                    }}
+                    placeholder="0"
+                    className="w-full min-h-[48px] pl-10 pr-3 rounded-xl border border-stone-300 bg-white text-base font-bold text-stone-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
                   htmlFor="prod-price"
                   className="block text-sm font-semibold text-stone-800 mb-1.5"
                 >
@@ -161,24 +201,36 @@ export function ProductFormModal({
                   />
                 </div>
               </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="prod-stock"
-                  className="block text-sm font-semibold text-stone-800 mb-1.5"
-                >
-                  Stok sekarang
-                </label>
-                <input
-                  id="prod-stock"
-                  type="text"
-                  inputMode="numeric"
-                  value={stockDigits}
-                  onChange={(e) => setStockDigits(e.target.value.replace(/\D/g, ''))}
-                  placeholder="0"
-                  className="w-full min-h-[48px] px-4 rounded-xl border border-stone-300 bg-white text-base font-bold text-stone-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
-                />
-              </div>
+            {profitPerUnit !== null && (
+              <p
+                className={`text-xs font-semibold tabular-nums ${
+                  profitPerUnit >= 0 ? 'text-emerald-700' : 'text-red-600'
+                }`}
+              >
+                {profitPerUnit >= 0
+                  ? `Selisih untung: Rp ${new Intl.NumberFormat('id-ID').format(profitPerUnit)} / barang`
+                  : `Harga jual lebih rendah Rp ${new Intl.NumberFormat('id-ID').format(Math.abs(profitPerUnit))} dari modal`}
+              </p>
+            )}
+
+            <div>
+              <label
+                htmlFor="prod-stock"
+                className="block text-sm font-semibold text-stone-800 mb-1.5"
+              >
+                Stok sekarang
+              </label>
+              <input
+                id="prod-stock"
+                type="text"
+                inputMode="numeric"
+                value={stockDigits}
+                onChange={(e) => setStockDigits(e.target.value.replace(/\D/g, ''))}
+                placeholder="0"
+                className="w-full min-h-[48px] px-4 rounded-xl border border-stone-300 bg-white text-base font-bold text-stone-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+              />
             </div>
 
             {error && <p className="text-sm font-semibold text-red-600">{error}</p>}

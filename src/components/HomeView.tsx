@@ -16,6 +16,19 @@ const REMINDERS = [
   'Bangun pagi itu berat, tapi bangkrut lebih berat.',
   'Nilai dirimu nggak ditentukan oleh pencapaian orang lain',
   'Bersyukur membuat kita lebih mampu menghargai apa yang sudah dimiliki.',
+  'Rezeki tidak pernah salah alamat, ia datang di waktu yang paling tepat.',
+  'Tawakal bukan berarti diam, tapi berusaha lalu menyerahkan hasilnya kepada Allah.',
+  'Semakin kamu bersyukur, semakin Allah tambahkan nikmatmu.',
+  'Perbaikilah Sholatmu',
+  'Saat kamu merasa tertinggal, ingatlah setiap orang punya garis waktunya sendiri.',
+  'Jangan lelah berbuat baik meski tak selalu dihargai manusia.',
+  'Allah tidak pernah salah memilihkan jalan untuk hamba-Nya.',
+  'Jangan biarkan dunia merusak akhiratmu.',
+  'Pada akhirnya, yang menenangkan hati hanyalah mengingat Allah.',
+  'Jika lelah, istirahatlah sejenak dalam doa.',
+  'Jangan bandingkan prosesmu dengan orang lain, Allah punya skenario berbeda.',
+  'Jangan cari pengakuan manusia, cukup cari penilaian Allah.',
+  'Hati yang bersyukur tak mudah kecewa.',
 ];
 
 const TEN_MINUTES_MS = 10 * 60 * 1000;
@@ -195,6 +208,9 @@ export function HomeView({
               TOKO KU
             </div>
           )}
+          <p className="mt-3 text-sm sm:text-base font-medium text-white/90 tracking-tight">
+            Kelola Toko Jadi Lebih Mudah dan Transparan
+          </p>
         </div>
 
         <div className="p-6 sm:p-8 text-center space-y-4">

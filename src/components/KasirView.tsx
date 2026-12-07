@@ -39,7 +39,13 @@ interface KasirViewProps {
     customerName?: string;
   }) => void;
   onAddCustomer: (data: { nickname: string; whatsapp?: string; creditLimit?: number }) => Customer;
-  onAddProduct: (data: { name: string; price: number; stock: number; barcode?: string }) => Product;
+  onAddProduct: (data: {
+    name: string;
+    price: number;
+    costPrice?: number;
+    stock: number;
+    barcode?: string;
+  }) => Product;
   onPrintReceipt: (receipt: PrintableReceipt) => void;
   onGoToProducts: () => void;
   onGoToKasbon: () => void;
@@ -164,13 +170,21 @@ export function KasirView({
       }
       setCart((prev) =>
         prev.map((item) =>
-          item.productId === product.id ? { ...item, qty: item.qty + 1 } : item
+          item.productId === product.id
+            ? { ...item, qty: item.qty + 1, costPrice: product.costPrice }
+            : item
         )
       );
     } else {
       setCart((prev) => [
         ...prev,
-        { productId: product.id, name: product.name, price: product.price, qty: 1 },
+        {
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          costPrice: product.costPrice,
+          qty: 1,
+        },
       ]);
     }
   }

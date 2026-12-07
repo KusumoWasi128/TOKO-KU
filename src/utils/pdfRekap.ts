@@ -2,6 +2,17 @@ import { jsPDF } from 'jspdf';
 import { KasbonPayment, Transaction } from '../types';
 import { formatDateHeading, formatRupiah, formatTimeShort } from './format';
 
+export type RekapActivityRow =
+  | {
+      kind: 'tx';
+      dateISO: string;
+      tx: Transaction;
+      modalTotal: number;
+      profitTotal: number;
+      hasMissingCost: boolean;
+    }
+  | { kind: 'pay'; dateISO: string; payment: KasbonPayment };
+
 export interface DailyRekapPdfInput {
   storeName?: string;
   dateKey: string;
@@ -13,10 +24,10 @@ export interface DailyRekapPdfInput {
   kasbonDibayarTunai: number;
   kasbonDibayarQris: number;
   totalUangMasuk: number;
-  activities: Array<
-    | { kind: 'tx'; dateISO: string; tx: Transaction }
-    | { kind: 'pay'; dateISO: string; payment: KasbonPayment }
-  >;
+  totalModal: number;
+  totalKeuntungan: number;
+  hasMissingCost: boolean;
+  activities: RekapActivityRow[];
 }
 
 export function downloadRekapPdf(data: DailyRekapPdfInput): void {
@@ -50,7 +61,7 @@ export function downloadRekapPdf(data: DailyRekapPdfInput): void {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(87, 83, 78);
-  doc.text('Rekap Harian Warung', margin, y + 6);
+  doc.text('Rekap Harian Toko', margin, y + 6);
 
   const printedAt = new Date().toLocaleString('id-ID', {
     day: 'numeric',
@@ -90,6 +101,14 @@ export function downloadRekapPdf(data: DailyRekapPdfInput): void {
       formatRupiah(data.kasbonDibayarTotal),
     ],
     ['Total Uang Masuk Hari Ini', formatRupiah(data.totalUangMasuk), true],
+    ['Total Harga Modal (Barang Terjual)', formatRupiah(data.totalModal)],
+    [
+      data.hasMissingCost
+        ? 'Keuntungan Transaksi (sebagian barang belum ada modal)'
+        : 'Keuntungan Transaksi (Jual - Modal)',
+      formatRupiah(data.totalKeuntungan),
+      true,
+    ],
   ];
 
   summaryRows.forEach(([label, value, highlight]) => {
@@ -152,7 +171,7 @@ export function downloadRekapPdf(data: DailyRekapPdfInput): void {
         const tx = row.tx;
         const itemSummary = tx.items.map((i) => `${i.qty}x ${i.name}`).join(', ');
         const wrappedItems = doc.splitTextToSize(itemSummary, contentWidth - 8) as string[];
-        ensureSpace(10 + wrappedItems.length * 4.5);
+        ensureSpace(15 + wrappedItems.length * 4.5);
 
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10);
@@ -177,7 +196,16 @@ export function downloadRekapPdf(data: DailyRekapPdfInput): void {
         doc.setFontSize(9);
         doc.setTextColor(87, 83, 78);
         doc.text(wrappedItems, margin + 4, y);
-        y += wrappedItems.length * 4.2 + 3;
+        y += wrappedItems.length * 4.2 + 0.8;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(row.profitTotal >= 0 ? 6 : 185, row.profitTotal >= 0 ? 95 : 28, row.profitTotal >= 0 ? 70 : 28);
+        const costLine = `Modal: ${formatRupiah(row.modalTotal)}  |  Keuntungan: ${formatRupiah(
+          row.profitTotal
+        )}${row.hasMissingCost ? ' (sebagian produk belum diisi modal)' : ''}`;
+        doc.text(costLine, margin + 4, y);
+        y += 6;
       }
     });
   }
