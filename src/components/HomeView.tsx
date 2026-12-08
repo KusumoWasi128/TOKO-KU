@@ -6,7 +6,7 @@ import { computeCustomerSummaries } from '../utils/kasbon';
 import { PWAInstallButton } from './PWAInstallButton';
 
 export const LOGO_SRC =
-  '/assets/aistudio/Gemini_Generated_Image_1gm3vy1gm3vy1gm3_04454efa.jpeg';
+  'assets/aistudio/Gemini_Generated_Image_1gm3vy1gm3vy1gm3_04454efa.jpeg';
 
 const REMINDERS = [
   'Sudahkah Anda sholat Wajib Tepat Waktu',
