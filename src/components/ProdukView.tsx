@@ -22,10 +22,18 @@ interface ProdukViewProps {
     costPrice?: number;
     stock: number;
     barcode?: string;
+    imageDataUrl?: string;
   }) => void;
   onUpdateProduct: (
     productId: string,
-    data: { name: string; price: number; costPrice?: number; stock: number; barcode?: string }
+    data: {
+      name: string;
+      price: number;
+      costPrice?: number;
+      stock: number;
+      barcode?: string;
+      imageDataUrl?: string;
+    }
   ) => void;
   onQuickRestock: (productId: string, delta: number) => void;
   onDeleteProduct: (productId: string) => void;
@@ -250,13 +258,21 @@ export function ProdukView({
                       isLow ? 'bg-red-50/40' : 'hover:bg-stone-50/60'
                     }`}
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                        <h3 className="text-base font-bold text-stone-900">{product.name}</h3>
-                        <span className="text-base font-extrabold text-emerald-800 tabular-nums">
-                          {formatRupiah(product.price)}
-                        </span>
-                      </div>
+                    <div className="min-w-0 flex-1 flex items-start gap-3.5">
+                      {product.imageDataUrl && (
+                        <img
+                          src={product.imageDataUrl}
+                          alt={product.name}
+                          className="w-14 h-14 rounded-xl object-cover border border-stone-200 bg-white shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                          <h3 className="text-base font-bold text-stone-900">{product.name}</h3>
+                          <span className="text-base font-extrabold text-emerald-800 tabular-nums">
+                            {formatRupiah(product.price)}
+                          </span>
+                        </div>
 
                       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
                         {isOut ? (
@@ -294,6 +310,7 @@ export function ProdukView({
                             </span>
                           </>
                         )}
+                      </div>
                       </div>
                     </div>
 

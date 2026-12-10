@@ -45,6 +45,7 @@ interface KasirViewProps {
     costPrice?: number;
     stock: number;
     barcode?: string;
+    imageDataUrl?: string;
   }) => Product;
   onPrintReceipt: (receipt: PrintableReceipt) => void;
   onGoToProducts: () => void;
@@ -535,12 +536,26 @@ export function KasirView({
                             : 'bg-white border-stone-200/90 hover:border-stone-300 hover:bg-stone-50/40'
                       }`}
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-2 w-full">
+                        {product.imageDataUrl && (
+                          <div className="relative w-full h-24 rounded-xl overflow-hidden bg-stone-100 border border-stone-200/70">
+                            <img
+                              src={product.imageDataUrl}
+                              alt={product.name}
+                              className="w-full h-full object-cover"
+                            />
+                            {inCart && (
+                              <span className="absolute top-1.5 right-1.5 min-w-[26px] h-6 px-1.5 rounded-lg bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center tabular-nums shadow-xs">
+                                {inCart.qty}x
+                              </span>
+                            )}
+                          </div>
+                        )}
                         <div className="flex items-start justify-between gap-2">
                           <h3 className="text-sm sm:text-base font-bold text-stone-900 leading-snug line-clamp-2">
                             {product.name}
                           </h3>
-                          {inCart && (
+                          {inCart && !product.imageDataUrl && (
                             <span className="shrink-0 min-w-[26px] h-6 px-1.5 rounded-lg bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center tabular-nums">
                               {inCart.qty}x
                             </span>

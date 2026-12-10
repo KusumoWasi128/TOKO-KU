@@ -9,6 +9,7 @@ export interface Product {
   costPrice?: number;
   stock: number;
   barcode?: string;
+  imageDataUrl?: string;
 }
 
 export interface Customer {

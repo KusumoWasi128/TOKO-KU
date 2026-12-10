@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Bluetooth,
   CheckCircle2,
   Download,
   RefreshCw,
@@ -10,6 +11,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { useBluetoothPrinter } from '../hooks/useBluetoothPrinter';
 import { StoreState } from '../types';
 import { getLocalDateKey } from '../utils/format';
 import { createBackupPayload, parseBackupFile } from '../utils/storage';
@@ -42,6 +44,7 @@ export function DataModal({
   const [confirmSample, setConfirmSample] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const printer = useBluetoothPrinter();
 
   useEffect(() => {
     if (isOpen) {
@@ -50,7 +53,9 @@ export function DataModal({
       setConfirmSample(false);
       setConfirmClear(false);
       setPendingRestore(null);
+      printer.clearMessages();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, storeName]);
 
   if (!isOpen) return null;
@@ -251,6 +256,100 @@ export function DataModal({
 
           {/* Pasang di HP */}
           <PWAInstallButton showFallbackInfo />
+
+          {/* Pengaturan Printer Bluetooth Thermal */}
+          <div className="p-4 rounded-2xl border border-stone-200 bg-stone-50/70 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Bluetooth
+                  className={`w-4 h-4 shrink-0 ${
+                    printer.connected ? 'text-emerald-700' : 'text-stone-600'
+                  }`}
+                />
+                <span className="text-sm font-bold text-stone-900 truncate">
+                  Printer Thermal Bluetooth
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1 p-0.5 bg-stone-200/80 rounded-lg shrink-0">
+                {(['58mm', '80mm'] as const).map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => printer.changePaperWidth(size)}
+                    className={`min-h-[32px] px-2.5 rounded-md text-xs font-bold transition-colors ${
+                      printer.paperWidth === size
+                        ? 'bg-white text-stone-900 shadow-xs'
+                        : 'text-stone-600 hover:text-stone-900'
+                    }`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {!printer.supported ? (
+              <p className="text-xs text-stone-600 leading-relaxed">
+                Koneksi printer Bluetooth langsung mendukung browser <strong>Google Chrome di HP Android / Laptop</strong>. Pastikan Bluetooth &amp; GPS/Lokasi aktif saat menghubungkan.
+              </p>
+            ) : (
+              <>
+                <p className="text-xs text-stone-600">
+                  {printer.connected
+                    ? `Terhubung ke: ${printer.deviceName} (kertas ${printer.paperWidth})`
+                    : printer.lastDeviceName
+                      ? `Belum terhubung. Printer terakhir: ${printer.lastDeviceName}`
+                      : 'Nyalakan printer thermal Bluetooth Anda lalu ketuk Hubungkan.'}
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {printer.connected ? (
+                    <>
+                      <button
+                        type="button"
+                        disabled={printer.busy}
+                        onClick={() => printer.printTest(storeName)}
+                        className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 disabled:opacity-60"
+                      >
+                        {printer.busy ? 'Mengirim...' : 'Tes Print Struk'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={printer.disconnect}
+                        className="min-h-[44px] px-3.5 rounded-xl border border-stone-300 bg-white text-red-700 text-sm font-semibold hover:bg-red-50"
+                      >
+                        Putus
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={printer.busy}
+                      onClick={() => printer.connect()}
+                      className="w-full min-h-[44px] px-4 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm font-semibold hover:bg-stone-100 disabled:opacity-60 inline-flex items-center justify-center gap-2"
+                    >
+                      <Bluetooth className="w-4 h-4 text-emerald-700" />
+                      <span>
+                        {printer.busy ? 'Mencari Printer...' : 'Hubungkan Printer Bluetooth'}
+                      </span>
+                    </button>
+                  )}
+                </div>
+
+                {printer.error && (
+                  <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                    {printer.error}
+                  </p>
+                )}
+                {printer.statusMsg && !printer.error && (
+                  <p className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                    {printer.statusMsg}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
 
           {/* Backup & Pulihkan */}
           <div className="space-y-2.5">

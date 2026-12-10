@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { ScanBarcode, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Camera, ImagePlus, Package, ScanBarcode, Trash2, X } from 'lucide-react';
 import { Product } from '../types';
 import { parseDigits } from '../utils/format';
+import { compressProductImage } from '../utils/imageCompress';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 
 interface ProductFormModalProps {
@@ -15,6 +16,7 @@ interface ProductFormModalProps {
     costPrice?: number;
     stock: number;
     barcode?: string;
+    imageDataUrl?: string;
   }) => void;
 }
 
@@ -25,11 +27,16 @@ export function ProductFormModal({
   onClose,
   onSave,
 }: ProductFormModalProps) {
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+
   const [name, setName] = useState('');
   const [costPriceDigits, setCostPriceDigits] = useState('');
   const [priceDigits, setPriceDigits] = useState('');
   const [stockDigits, setStockDigits] = useState('');
   const [barcode, setBarcode] = useState('');
+  const [imageDataUrl, setImageDataUrl] = useState('');
+  const [compressingPhoto, setCompressingPhoto] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [error, setError] = useState('');
 
@@ -42,6 +49,8 @@ export function ProductFormModal({
       setPriceDigits(initialProduct ? String(initialProduct.price) : '');
       setStockDigits(initialProduct ? String(initialProduct.stock) : '10');
       setBarcode(initialProduct?.barcode ?? initialBarcode ?? '');
+      setImageDataUrl(initialProduct?.imageDataUrl ?? '');
+      setCompressingPhoto(false);
       setScannerOpen(false);
       setError('');
     }
@@ -54,6 +63,22 @@ export function ProductFormModal({
   const priceNum = parseDigits(priceDigits);
   const stockNum = parseDigits(stockDigits);
   const profitPerUnit = hasCostPrice && priceNum > 0 ? priceNum - costPriceNum : null;
+
+  async function handleImagePicked(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setCompressingPhoto(true);
+    setError('');
+    try {
+      const compressed = await compressProductImage(file);
+      setImageDataUrl(compressed);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Foto gagal diproses.');
+    } finally {
+      setCompressingPhoto(false);
+    }
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -72,6 +97,7 @@ export function ProductFormModal({
       costPrice: hasCostPrice ? costPriceNum : undefined,
       stock: stockNum,
       barcode: barcode.trim() || undefined,
+      imageDataUrl: imageDataUrl || undefined,
     });
   }
 
@@ -100,6 +126,80 @@ export function ProductFormModal({
           </div>
 
           <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
+            {/* FOTO PRODUK (OPSIONAL) */}
+            <div>
+              <span className="block text-sm font-semibold text-stone-800 mb-1.5">
+                Foto produk <span className="font-normal text-stone-500">(opsional)</span>
+              </span>
+
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleImagePicked}
+                className="hidden"
+              />
+              <input
+                ref={galleryInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleImagePicked}
+                className="hidden"
+              />
+
+              <div className="flex items-center gap-3.5">
+                <div className="w-20 h-20 rounded-2xl border border-stone-200 bg-stone-50 flex items-center justify-center overflow-hidden shrink-0">
+                  {imageDataUrl ? (
+                    <img
+                      src={imageDataUrl}
+                      alt={name || 'Foto produk'}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <Package className="w-7 h-7 text-stone-400" />
+                  )}
+                </div>
+
+                <div className="flex-1 space-y-2">
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={compressingPhoto}
+                      onClick={() => cameraInputRef.current?.click()}
+                      className="min-h-[40px] px-3 rounded-xl border border-stone-300 bg-white text-stone-800 text-xs font-semibold hover:bg-stone-50 inline-flex items-center gap-1.5 disabled:opacity-60"
+                    >
+                      <Camera className="w-4 h-4 text-emerald-700" />
+                      <span>{compressingPhoto ? 'Memproses...' : 'Kamera'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={compressingPhoto}
+                      onClick={() => galleryInputRef.current?.click()}
+                      className="min-h-[40px] px-3 rounded-xl border border-stone-300 bg-white text-stone-800 text-xs font-semibold hover:bg-stone-50 inline-flex items-center gap-1.5 disabled:opacity-60"
+                    >
+                      <ImagePlus className="w-4 h-4 text-stone-600" />
+                      <span>Galeri</span>
+                    </button>
+                    {imageDataUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setImageDataUrl('')}
+                        className="min-h-[40px] px-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 inline-flex items-center gap-1"
+                        aria-label="Hapus foto produk"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Hapus</span>
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-stone-500">
+                    Foto otomatis dikecilkan agar hemat memori HP &amp; bisa dipakai offline.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div>
               <label
                 htmlFor="prod-barcode"

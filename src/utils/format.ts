@@ -15,6 +15,13 @@ export function getLocalDateKey(dateInput: Date | string = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+export function getLocalMonthKey(dateInput: Date | string = new Date()): string {
+  const d = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+}
+
 export function formatTimeShort(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleTimeString('id-ID', {
@@ -78,6 +85,26 @@ export function formatDateHeading(dateKey: string): string {
   return d.toLocaleDateString('id-ID', {
     weekday: 'long',
     day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+export function formatDateShort(dateKey: string): string {
+  const [y, m, day] = dateKey.split('-').map(Number);
+  const d = new Date(y, (m || 1) - 1, day || 1);
+  return d.toLocaleDateString('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function formatMonthHeading(monthKey: string): string {
+  const [y, m] = monthKey.split('-').map(Number);
+  const d = new Date(y || new Date().getFullYear(), (m || 1) - 1, 1);
+  return d.toLocaleDateString('id-ID', {
     month: 'long',
     year: 'numeric',
   });

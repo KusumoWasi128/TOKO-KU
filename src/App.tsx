@@ -148,6 +148,7 @@ export default function App() {
     costPrice?: number;
     stock: number;
     barcode?: string;
+    imageDataUrl?: string;
   }): Product {
     const newProduct: Product = {
       id: generateId('prod'),
@@ -156,6 +157,7 @@ export default function App() {
       costPrice: data.costPrice,
       stock: Math.max(0, data.stock),
       barcode: data.barcode,
+      imageDataUrl: data.imageDataUrl,
     };
     setStore((prev) => ({
       ...prev,
@@ -166,7 +168,14 @@ export default function App() {
 
   function handleUpdateProduct(
     productId: string,
-    data: { name: string; price: number; costPrice?: number; stock: number; barcode?: string }
+    data: {
+      name: string;
+      price: number;
+      costPrice?: number;
+      stock: number;
+      barcode?: string;
+      imageDataUrl?: string;
+    }
   ) {
     setStore((prev) => ({
       ...prev,
@@ -179,6 +188,7 @@ export default function App() {
               costPrice: data.costPrice,
               stock: Math.max(0, data.stock),
               barcode: data.barcode,
+              imageDataUrl: data.imageDataUrl,
             }
           : p
       ),

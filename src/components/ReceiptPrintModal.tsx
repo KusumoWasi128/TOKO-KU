@@ -1,4 +1,6 @@
-import { Printer, X } from 'lucide-react';
+import { useEffect } from 'react';
+import { Bluetooth, CheckCircle2, Printer, X } from 'lucide-react';
+import { useBluetoothPrinter } from '../hooks/useBluetoothPrinter';
 import { CartItem, PaymentMethod } from '../types';
 import { formatDateFriendly, formatRupiah } from '../utils/format';
 
@@ -165,6 +167,15 @@ export function ReceiptContent({
 }
 
 export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintModalProps) {
+  const printer = useBluetoothPrinter();
+
+  useEffect(() => {
+    if (receipt) {
+      printer.clearMessages();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [receipt]);
+
   if (!receipt) return null;
 
   return (
@@ -174,7 +185,7 @@ export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintM
       aria-modal="true"
       aria-labelledby="receipt-modal-title"
     >
-      <div className="w-full sm:max-w-md max-h-[90vh] flex flex-col bg-stone-50 rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 overflow-hidden">
+      <div className="w-full sm:max-w-md max-h-[92vh] flex flex-col bg-stone-50 rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 overflow-hidden">
         <div className="sm:hidden w-10 h-1.5 bg-stone-300 rounded-full mx-auto mt-3 shrink-0" />
         <div className="bg-white flex items-center justify-between px-5 py-3.5 border-b border-stone-200 shrink-0">
           <h2 id="receipt-modal-title" className="text-base font-bold text-stone-900">
@@ -190,28 +201,113 @@ export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintM
           </button>
         </div>
 
-        <div className="p-4 overflow-y-auto">
+        <div className="p-4 space-y-3 overflow-y-auto">
           <div className="rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-xs">
             <ReceiptContent receipt={receipt} storeName={storeName} />
           </div>
+
+          {/* KONEKSI PRINTER THERMAL BLUETOOTH */}
+          <div className="rounded-2xl border border-stone-200 bg-white p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Bluetooth
+                  className={`w-4 h-4 shrink-0 ${
+                    printer.connected ? 'text-emerald-700' : 'text-stone-500'
+                  }`}
+                />
+                <span className="text-xs font-bold text-stone-800 truncate">
+                  {printer.connected
+                    ? `Terhubung: ${printer.deviceName}`
+                    : 'Printer Thermal Bluetooth'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1 p-0.5 bg-stone-100 rounded-lg shrink-0">
+                {(['58mm', '80mm'] as const).map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => printer.changePaperWidth(size)}
+                    className={`min-h-[30px] px-2.5 rounded-md text-xs font-bold transition-colors ${
+                      printer.paperWidth === size
+                        ? 'bg-white text-stone-900 shadow-xs'
+                        : 'text-stone-600 hover:text-stone-900'
+                    }`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {!printer.supported ? (
+              <p className="text-xs text-stone-500 leading-relaxed">
+                Koneksi Bluetooth langsung tersedia di <strong>Google Chrome (Android / Laptop)</strong>. Di perangkat ini tetap bisa pakai tombol <strong>Print HP / PDF</strong>.
+              </p>
+            ) : printer.connected ? (
+              <div className="flex items-center justify-between gap-2 text-xs text-stone-600">
+                <span>Siap cetak langsung ke kertas {printer.paperWidth}.</span>
+                <button
+                  type="button"
+                  onClick={printer.disconnect}
+                  className="text-xs font-semibold text-red-700 hover:text-red-800 px-2 py-1"
+                >
+                  Putuskan
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs text-stone-500">
+                  {printer.lastDeviceName
+                    ? `Terakhir: ${printer.lastDeviceName}`
+                    : 'Nyalakan Bluetooth printer lalu hubungkan.'}
+                </span>
+                <button
+                  type="button"
+                  disabled={printer.busy}
+                  onClick={() => printer.connect()}
+                  className="min-h-[36px] px-3 rounded-lg border border-stone-300 bg-stone-50 text-stone-800 text-xs font-bold hover:bg-stone-100 disabled:opacity-60"
+                >
+                  {printer.busy ? 'Menghubungkan...' : 'Hubungkan Printer'}
+                </button>
+              </div>
+            )}
+
+            {printer.error && (
+              <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                {printer.error}
+              </p>
+            )}
+            {printer.statusMsg && !printer.error && (
+              <p className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{printer.statusMsg}</span>
+              </p>
+            )}
+          </div>
         </div>
 
-        <div className="bg-white p-4 border-t border-stone-200 flex gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[48px] px-4 rounded-xl border border-stone-300 text-stone-700 font-semibold text-sm hover:bg-stone-50"
-          >
-            Tutup
-          </button>
+        <div className="bg-white p-4 border-t border-stone-200 flex flex-wrap gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => window.print()}
-            className="flex-1 min-h-[48px] px-5 rounded-xl bg-emerald-700 text-white font-bold text-base hover:bg-emerald-800 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+            className="min-h-[48px] px-4 rounded-xl border border-stone-300 text-stone-800 font-semibold text-sm hover:bg-stone-50 inline-flex items-center justify-center gap-2"
           >
-            <Printer className="w-5 h-5" />
-            <span>Print Sekarang</span>
+            <Printer className="w-4 h-4" />
+            <span>Print HP / PDF</span>
           </button>
+
+          {printer.supported && (
+            <button
+              type="button"
+              disabled={printer.busy}
+              onClick={() => printer.printReceipt(receipt, storeName)}
+              className="flex-1 min-h-[48px] px-4 rounded-xl bg-emerald-700 text-white font-bold text-sm sm:text-base hover:bg-emerald-800 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              <Bluetooth className="w-5 h-5 shrink-0" />
+              <span>{printer.busy ? 'Mencetak...' : 'Cetak Bluetooth'}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>
