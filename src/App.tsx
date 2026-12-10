@@ -73,6 +73,13 @@ export default function App() {
     }));
   }
 
+  function handleUpdateQrisImage(dataUrl?: string) {
+    setStore((prev) => ({
+      ...prev,
+      qrisImageDataUrl: dataUrl,
+    }));
+  }
+
   function handleAddCustomer(data: {
     nickname: string;
     whatsapp?: string;
@@ -338,15 +345,18 @@ export default function App() {
             customers={store.customers}
             transactions={store.transactions}
             kasbonPayments={store.kasbonPayments}
+            isStoreEmpty={isStoreEmpty}
             onUpdateStoreName={handleUpdateStoreName}
             onGoToKasir={() => setActiveTab('kasir')}
             onGoToKasbon={() => setActiveTab('kasbon')}
+            onLoadSample={handleLoadSample}
           />
         )}
 
         {activeTab === 'kasbon' && (
           <KasbonView
             storeName={displayStoreName}
+            qrisImageDataUrl={store.qrisImageDataUrl}
             customers={store.customers}
             transactions={store.transactions}
             kasbonPayments={store.kasbonPayments}
@@ -362,6 +372,8 @@ export default function App() {
 
         {activeTab === 'kasir' && (
           <KasirView
+            storeName={displayStoreName}
+            qrisImageDataUrl={store.qrisImageDataUrl}
             products={store.products}
             customers={store.customers}
             transactions={store.transactions}
@@ -369,6 +381,7 @@ export default function App() {
             onCompleteSale={handleCompleteSale}
             onAddCustomer={handleAddCustomer}
             onAddProduct={handleAddProduct}
+            onUpdateQrisImage={handleUpdateQrisImage}
             onPrintReceipt={setPrintableReceipt}
             onGoToProducts={() => setActiveTab('produk')}
             onGoToKasbon={() => setActiveTab('kasbon')}
@@ -428,9 +441,11 @@ export default function App() {
       <DataModal
         isOpen={dataModalOpen}
         storeName={displayStoreName}
+        qrisImageDataUrl={store.qrisImageDataUrl}
         store={store}
         onClose={() => setDataModalOpen(false)}
         onUpdateStoreName={handleUpdateStoreName}
+        onUpdateQrisImage={handleUpdateQrisImage}
         onRestore={(restored) => setStore(restored)}
         onLoadSample={handleLoadSample}
         onClearAll={handleClearAll}

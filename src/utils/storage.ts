@@ -3,6 +3,7 @@ import { StoreBackupFile, StoreState } from '../types';
 
 const STORAGE_KEY = 'tokoku_store_v1';
 const SEEDED_KEY = 'tokoku_seeded_v1';
+const SAMPLE_RESTORED_KEY = 'tokoku_sample_restored_v2';
 
 export const EMPTY_STORE: StoreState = {
   storeName: 'Toko Ku',
@@ -23,21 +24,44 @@ function isValidStoreShape(raw: unknown): raw is StoreState {
   );
 }
 
+function hasAnyStoreData(state: StoreState): boolean {
+  return (
+    state.products.length > 0 ||
+    state.customers.length > 0 ||
+    state.transactions.length > 0 ||
+    state.kasbonPayments.length > 0
+  );
+}
+
 export function loadInitialStore(): StoreState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+    let parsed: StoreState | null = null;
     if (raw) {
-      const parsed = JSON.parse(raw);
-      if (isValidStoreShape(parsed)) {
-        return parsed;
+      const candidate = JSON.parse(raw);
+      if (isValidStoreShape(candidate)) {
+        parsed = candidate;
       }
     }
 
     const alreadySeeded = localStorage.getItem(SEEDED_KEY);
-    if (!alreadySeeded) {
+    const alreadyRestored = localStorage.getItem(SAMPLE_RESTORED_KEY);
+
+    if (parsed && (hasAnyStoreData(parsed) || (alreadySeeded && alreadyRestored))) {
+      return parsed;
+    }
+
+    if (!alreadySeeded || !alreadyRestored) {
       const sample = createSampleData();
+      if (parsed?.storeName?.trim()) {
+        sample.storeName = parsed.storeName.trim();
+      }
+      if (parsed?.qrisImageDataUrl) {
+        sample.qrisImageDataUrl = parsed.qrisImageDataUrl;
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(sample));
       localStorage.setItem(SEEDED_KEY, '1');
+      localStorage.setItem(SAMPLE_RESTORED_KEY, '1');
       return sample;
     }
   } catch {
@@ -59,6 +83,7 @@ export function clearStoreStorage(): StoreState {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(EMPTY_STORE));
     localStorage.setItem(SEEDED_KEY, '1');
+    localStorage.setItem(SAMPLE_RESTORED_KEY, '1');
   } catch {
     // Ignore storage errors
   }
@@ -71,6 +96,7 @@ export function createBackupPayload(state: StoreState): StoreBackupFile {
     appName: 'Toko Ku',
     exportedAt: new Date().toISOString(),
     storeName: state.storeName?.trim() || 'Toko Ku',
+    qrisImageDataUrl: state.qrisImageDataUrl,
     products: state.products,
     customers: state.customers,
     transactions: state.transactions,
@@ -88,6 +114,11 @@ export function parseBackupFile(text: string): StoreState {
       typeof parsed.storeName === 'string' && parsed.storeName.trim()
         ? parsed.storeName.trim()
         : 'Toko Ku',
+    qrisImageDataUrl:
+      typeof parsed.qrisImageDataUrl === 'string' &&
+      parsed.qrisImageDataUrl.startsWith('data:image/')
+        ? parsed.qrisImageDataUrl
+        : undefined,
     products: parsed.products,
     customers: parsed.customers,
     transactions: parsed.transactions,

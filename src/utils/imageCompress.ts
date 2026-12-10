@@ -53,3 +53,10 @@ export async function compressProductImage(
     URL.revokeObjectURL(objectUrl);
   }
 }
+
+/**
+ * Compresses a store QRIS image while keeping QR modules crisp and scannable.
+ */
+export function compressQrisImage(file: File): Promise<string> {
+  return compressProductImage(file, 720, 0.86);
+}

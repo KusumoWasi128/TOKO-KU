@@ -85,9 +85,11 @@ interface HomeViewProps {
   customers: Customer[];
   transactions: Transaction[];
   kasbonPayments: KasbonPayment[];
+  isStoreEmpty: boolean;
   onUpdateStoreName: (name: string) => void;
   onGoToKasir: () => void;
   onGoToKasbon: () => void;
+  onLoadSample: () => void;
 }
 
 export function HomeView({
@@ -95,9 +97,11 @@ export function HomeView({
   customers,
   transactions,
   kasbonPayments,
+  isStoreEmpty,
   onUpdateStoreName,
   onGoToKasir,
   onGoToKasbon,
+  onLoadSample,
 }: HomeViewProps) {
   const [now, setNow] = useState<Date>(() => new Date());
   const [reminderState, setReminderState] = useState<ReminderState>(() =>
@@ -344,6 +348,25 @@ export function HomeView({
           </div>
         </button>
       </section>
+
+      {isStoreEmpty && (
+        <section className="bg-white rounded-2xl border border-stone-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold text-stone-900">Data toko masih kosong</p>
+            <p className="text-xs text-stone-600 mt-0.5">
+              Ingin langsung mencoba fitur kasir, kasbon, dan rekap dengan contoh barang?
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onLoadSample}
+            className="min-h-[44px] px-4 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 inline-flex items-center justify-center gap-2 shrink-0"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Isi contoh data</span>
+          </button>
+        </section>
+      )}
 
       <PWAInstallButton />
     </div>

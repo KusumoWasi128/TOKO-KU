@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   CreditCard,
+  ImagePlus,
+  Maximize2,
   Minus,
   Plus,
   Printer,
@@ -18,13 +20,17 @@ import {
 } from 'lucide-react';
 import { CartItem, Customer, KasbonPayment, PaymentMethod, Product, Transaction } from '../types';
 import { formatRupiah, LOW_STOCK_THRESHOLD, parseDigits } from '../utils/format';
+import { compressQrisImage } from '../utils/imageCompress';
 import { computeCustomerSummaries } from '../utils/kasbon';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 import { CustomerFormModal } from './CustomerFormModal';
 import { ProductFormModal } from './ProductFormModal';
+import { QrisPreviewModal } from './QrisPreviewModal';
 import { PrintableReceipt } from './ReceiptPrintModal';
 
 interface KasirViewProps {
+  storeName: string;
+  qrisImageDataUrl?: string;
   products: Product[];
   customers: Customer[];
   transactions: Transaction[];
@@ -47,6 +53,7 @@ interface KasirViewProps {
     barcode?: string;
     imageDataUrl?: string;
   }) => Product;
+  onUpdateQrisImage: (dataUrl?: string) => void;
   onPrintReceipt: (receipt: PrintableReceipt) => void;
   onGoToProducts: () => void;
   onGoToKasbon: () => void;
@@ -54,6 +61,8 @@ interface KasirViewProps {
 }
 
 export function KasirView({
+  storeName,
+  qrisImageDataUrl,
   products,
   customers,
   transactions,
@@ -61,11 +70,13 @@ export function KasirView({
   onCompleteSale,
   onAddCustomer,
   onAddProduct,
+  onUpdateQrisImage,
   onPrintReceipt,
   onGoToProducts,
   onGoToKasbon,
   onLoadSample,
 }: KasirViewProps) {
+  const qrisFileInputRef = useRef<HTMLInputElement | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobilePane, setMobilePane] = useState<'catalog' | 'cart'>('catalog');
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -77,6 +88,8 @@ export function KasirView({
   const [scannerOpen, setScannerOpen] = useState(false);
   const [unknownBarcode, setUnknownBarcode] = useState<string | null>(null);
   const [productModalOpen, setProductModalOpen] = useState(false);
+  const [qrisPreviewOpen, setQrisPreviewOpen] = useState(false);
+  const [uploadingQris, setUploadingQris] = useState(false);
 
   // Peringatan batas kasbon sebelum simpan
   const [limitWarningConfirmed, setLimitWarningConfirmed] = useState(false);
@@ -152,6 +165,22 @@ export function KasirView({
     setTimeout(() => {
       setNotice((prev) => (prev === msg ? null : prev));
     }, 2600);
+  }
+
+  async function handleQrisPicked(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingQris(true);
+    try {
+      const compressed = await compressQrisImage(file);
+      onUpdateQrisImage(compressed);
+      showNotice('Gambar QRIS toko tersimpan dan siap discan pembeli.');
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Foto QRIS gagal diproses.');
+    } finally {
+      setUploadingQris(false);
+    }
   }
 
   function addToCart(product: Product) {
@@ -826,9 +855,79 @@ export function KasirView({
 
                   {/* DETAIL QRIS */}
                   {paymentMethod === 'qris' && (
-                    <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm text-stone-700">
-                      Pembayaran <strong>QRIS</strong> hanya dicatat ke rekap hari ini. Pastikan
-                      pembeli sudah tunjukkan bukti bayar QRIS warung Anda.
+                    <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+                      <input
+                        ref={qrisFileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleQrisPicked}
+                        className="hidden"
+                      />
+
+                      {qrisImageDataUrl ? (
+                        <>
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <p className="text-xs font-bold text-stone-900">
+                                Tunjukkan ke pembeli untuk scan QRIS
+                              </p>
+                              <p className="text-[11px] text-stone-500 tabular-nums">
+                                Nominal bayar: <strong className="text-emerald-800">{formatRupiah(cartTotal)}</strong>
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setQrisPreviewOpen(true)}
+                              className="min-h-[38px] px-3 rounded-xl bg-white border border-stone-300 text-stone-800 text-xs font-bold hover:bg-stone-100 inline-flex items-center gap-1.5 shrink-0"
+                            >
+                              <Maximize2 className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>Perbesar</span>
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setQrisPreviewOpen(true)}
+                            className="w-full rounded-xl border border-stone-200 bg-white p-2 flex items-center justify-center hover:border-emerald-500 transition-colors"
+                            aria-label="Perbesar gambar QRIS toko"
+                          >
+                            <img
+                              src={qrisImageDataUrl}
+                              alt={`QRIS ${storeName}`}
+                              className="max-h-52 w-auto mx-auto rounded-lg object-contain"
+                            />
+                          </button>
+
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-stone-500">
+                            <span>Pastikan pembayaran berhasil sebelum simpan.</span>
+                            <button
+                              type="button"
+                              disabled={uploadingQris}
+                              onClick={() => qrisFileInputRef.current?.click()}
+                              className="font-semibold text-emerald-700 hover:text-emerald-800 shrink-0"
+                            >
+                              {uploadingQris ? 'Memproses...' : 'Ganti QRIS'}
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="space-y-2.5">
+                          <p className="text-xs sm:text-sm text-stone-700">
+                            Pembayaran <strong>QRIS</strong> dicatat ke rekap hari ini. Unggah foto QRIS toko Anda sekali agar otomatis muncul di sini saat pembeli bayar.
+                          </p>
+                          <button
+                            type="button"
+                            disabled={uploadingQris}
+                            onClick={() => qrisFileInputRef.current?.click()}
+                            className="w-full min-h-[42px] px-3.5 rounded-xl border border-stone-300 bg-white text-stone-800 text-xs font-bold hover:bg-stone-100 inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                          >
+                            <ImagePlus className="w-4 h-4 text-emerald-700" />
+                            <span>
+                              {uploadingQris ? 'Memproses...' : 'Unggah Foto QRIS Toko'}
+                            </span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -1026,6 +1125,14 @@ export function KasirView({
             showNotice(`Produk "${created.name}" disimpan & masuk keranjang!`);
           }
         }}
+      />
+
+      <QrisPreviewModal
+        isOpen={qrisPreviewOpen}
+        storeName={storeName}
+        qrisImageDataUrl={qrisImageDataUrl}
+        amount={cartTotal}
+        onClose={() => setQrisPreviewOpen(false)}
       />
     </div>
   );

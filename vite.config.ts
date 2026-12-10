@@ -6,8 +6,11 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const basePath =
+    process.env.VITE_BASE_PATH || (process.env.GITHUB_ACTIONS ? '/TOKO-KU/' : '/');
+
   return {
-    base: '/TOKO-KU/',
+    base: basePath,
     plugins: [
       react(),
       tailwindcss(),
@@ -21,15 +24,15 @@ export default defineConfig(() => {
           'assets/aistudio/Gemini_Generated_Image_1gm3vy1gm3vy1gm3_04454efa.jpeg',
         ],
         manifest: {
-          id: '/TOKO-KU/',
+          id: basePath,
           name: 'Toko Ku',
           short_name: 'Toko Ku',
           description: 'Aplikasi kasir dan catatan kasbon sederhana untuk warung kelontong.',
           theme_color: '#48164B',
           background_color: '#48164B',
           display: 'standalone',
-          start_url: '/TOKO-KU/',
-          scope: '/TOKO-KU/',
+          start_url: basePath,
+          scope: basePath,
           lang: 'id',
           icons: [
             {
@@ -58,7 +61,7 @@ export default defineConfig(() => {
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}'],
-          navigateFallback: '/TOKO-KU/index.html',
+          navigateFallback: `${basePath}index.html`,
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -91,8 +94,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like

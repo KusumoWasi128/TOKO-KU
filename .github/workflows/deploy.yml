@@ -25,6 +25,8 @@ jobs:
       - name: Install dependencies
         run: bun install
       - name: Build
+        env:
+          VITE_BASE_PATH: /TOKO-KU/
         run: bun run build
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

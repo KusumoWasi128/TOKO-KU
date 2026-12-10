@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Plus,
   Printer,
+  QrCode,
   Search,
   ShoppingBag,
   Sparkles,
@@ -27,10 +28,12 @@ import {
 } from '../utils/format';
 import { computeCustomerSummaries, CustomerKasbonSummary } from '../utils/kasbon';
 import { CustomerFormModal } from './CustomerFormModal';
+import { QrisPreviewModal } from './QrisPreviewModal';
 import { PrintableReceipt } from './ReceiptPrintModal';
 
 interface KasbonViewProps {
   storeName: string;
+  qrisImageDataUrl?: string;
   customers: Customer[];
   transactions: Transaction[];
   kasbonPayments: KasbonPayment[];
@@ -56,6 +59,7 @@ type ActiveActionPanel = 'none' | 'pay' | 'message';
 
 export function KasbonView({
   storeName,
+  qrisImageDataUrl,
   customers,
   transactions,
   kasbonPayments,
@@ -84,6 +88,7 @@ export function KasbonView({
   const [payError, setPayError] = useState('');
   const [paySuccessText, setPaySuccessText] = useState('');
   const [lastPaymentReceipt, setLastPaymentReceipt] = useState<PrintableReceipt | null>(null);
+  const [qrisPreviewOpen, setQrisPreviewOpen] = useState(false);
 
   // Pesan tagihan
   const [billingText, setBillingText] = useState('');
@@ -814,6 +819,17 @@ export function KasbonView({
                         </div>
                       </div>
 
+                      {payMethod === 'qris' && qrisImageDataUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setQrisPreviewOpen(true)}
+                          className="w-full min-h-[44px] px-4 rounded-xl border border-stone-300 bg-white text-stone-800 text-sm font-semibold hover:bg-stone-50 inline-flex items-center justify-center gap-2"
+                        >
+                          <QrCode className="w-4 h-4 text-emerald-700" />
+                          <span>Tampilkan QRIS Toko</span>
+                        </button>
+                      )}
+
                       <button
                         type="submit"
                         className="w-full min-h-[50px] rounded-xl bg-emerald-700 text-white font-bold text-base hover:bg-emerald-800 active:scale-[0.99] transition-all"
@@ -1037,6 +1053,14 @@ export function KasbonView({
           setCustomerModalOpen(false);
           setEditingCustomer(null);
         }}
+      />
+
+      <QrisPreviewModal
+        isOpen={qrisPreviewOpen}
+        storeName={storeName}
+        qrisImageDataUrl={qrisImageDataUrl}
+        amount={payAmountNum > 0 ? payAmountNum : undefined}
+        onClose={() => setQrisPreviewOpen(false)}
       />
     </div>
   );

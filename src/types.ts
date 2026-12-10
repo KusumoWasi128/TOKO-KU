@@ -52,6 +52,7 @@ export interface KasbonPayment {
 
 export interface StoreState {
   storeName?: string;
+  qrisImageDataUrl?: string;
   products: Product[];
   customers: Customer[];
   transactions: Transaction[];

@@ -4,6 +4,8 @@ import {
   Bluetooth,
   CheckCircle2,
   Download,
+  ImagePlus,
+  QrCode,
   RefreshCw,
   RotateCcw,
   Sparkles,
@@ -14,15 +16,18 @@ import {
 import { useBluetoothPrinter } from '../hooks/useBluetoothPrinter';
 import { StoreState } from '../types';
 import { getLocalDateKey } from '../utils/format';
+import { compressQrisImage } from '../utils/imageCompress';
 import { createBackupPayload, parseBackupFile } from '../utils/storage';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface DataModalProps {
   isOpen: boolean;
   storeName: string;
+  qrisImageDataUrl?: string;
   store: StoreState;
   onClose: () => void;
   onUpdateStoreName: (name: string) => void;
+  onUpdateQrisImage: (dataUrl?: string) => void;
   onRestore: (newState: StoreState) => void;
   onLoadSample: () => void;
   onClearAll: () => void;
@@ -31,15 +36,19 @@ interface DataModalProps {
 export function DataModal({
   isOpen,
   storeName,
+  qrisImageDataUrl,
   store,
   onClose,
   onUpdateStoreName,
+  onUpdateQrisImage,
   onRestore,
   onLoadSample,
   onClearAll,
 }: DataModalProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const qrisInputRef = useRef<HTMLInputElement | null>(null);
   const [nameInput, setNameInput] = useState(storeName);
+  const [uploadingQris, setUploadingQris] = useState(false);
   const [pendingRestore, setPendingRestore] = useState<StoreState | null>(null);
   const [confirmSample, setConfirmSample] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -65,6 +74,29 @@ export function DataModal({
     store.customers.length > 0 ||
     store.transactions.length > 0 ||
     store.kasbonPayments.length > 0;
+
+  async function handleQrisFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingQris(true);
+    setFeedback(null);
+    try {
+      const compressed = await compressQrisImage(file);
+      onUpdateQrisImage(compressed);
+      setFeedback({
+        type: 'ok',
+        text: 'Foto QRIS toko berhasil disimpan! Sekarang otomatis muncul saat pilih bayar QRIS di Kasir.',
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Foto QRIS gagal diproses.',
+      });
+    } finally {
+      setUploadingQris(false);
+    }
+  }
 
   function handleDownloadBackup() {
     const payload = createBackupPayload(store);
@@ -236,6 +268,76 @@ export function DataModal({
               </button>
             </div>
           </form>
+
+          {/* Gambar QRIS Toko */}
+          <div className="p-4 rounded-2xl border border-stone-200 bg-stone-50/70 space-y-3">
+            <div className="flex items-center gap-2">
+              <QrCode className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span className="text-sm font-bold text-stone-900">
+                Gambar QRIS Toko (Tampil di Kasir)
+              </span>
+            </div>
+
+            <input
+              ref={qrisInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleQrisFileChange}
+              className="hidden"
+            />
+
+            <div className="flex items-center gap-3.5">
+              <div className="w-16 h-16 rounded-xl border border-stone-200 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                {qrisImageDataUrl ? (
+                  <img
+                    src={qrisImageDataUrl}
+                    alt="QRIS Toko"
+                    className="w-full h-full object-contain p-1"
+                  />
+                ) : (
+                  <QrCode className="w-7 h-7 text-stone-300" />
+                )}
+              </div>
+
+              <div className="flex-1 space-y-2">
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  {qrisImageDataUrl
+                    ? 'QRIS sudah tersimpan dan siap discan pembeli di Kasir.'
+                    : 'Unggah foto/screenshot kode QRIS toko sekali di sini agar muncul saat bayar QRIS.'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={uploadingQris}
+                    onClick={() => qrisInputRef.current?.click()}
+                    className="min-h-[38px] px-3 rounded-xl border border-stone-300 bg-white text-stone-800 text-xs font-semibold hover:bg-stone-100 inline-flex items-center gap-1.5 disabled:opacity-60"
+                  >
+                    <ImagePlus className="w-4 h-4 text-emerald-700" />
+                    <span>
+                      {uploadingQris
+                        ? 'Memproses...'
+                        : qrisImageDataUrl
+                          ? 'Ganti Gambar QRIS'
+                          : 'Unggah Foto QRIS'}
+                    </span>
+                  </button>
+                  {qrisImageDataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onUpdateQrisImage(undefined);
+                        setFeedback({ type: 'ok', text: 'Gambar QRIS toko sudah dihapus.' });
+                      }}
+                      className="min-h-[38px] px-3 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 inline-flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Hapus</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* Ringkasan data tersimpan */}
           <div className="px-4 py-3 rounded-xl bg-stone-50 border border-stone-200/80 text-sm text-stone-700 flex flex-wrap gap-x-3 gap-y-1">
