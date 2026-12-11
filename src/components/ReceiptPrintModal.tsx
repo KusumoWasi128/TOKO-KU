@@ -180,21 +180,21 @@ export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintM
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4"
+      className="no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-xs p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="receipt-modal-title"
     >
-      <div className="w-full sm:max-w-md max-h-[92vh] flex flex-col bg-stone-50 rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 overflow-hidden">
-        <div className="sm:hidden w-10 h-1.5 bg-stone-300 rounded-full mx-auto mt-3 shrink-0" />
-        <div className="bg-white flex items-center justify-between px-5 py-3.5 border-b border-stone-200 shrink-0">
-          <h2 id="receipt-modal-title" className="text-base font-bold text-stone-900">
+      <div className="w-full sm:max-w-md max-h-[92vh] flex flex-col bg-stone-50 dark:bg-stone-950 rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+        <div className="sm:hidden w-10 h-1.5 bg-stone-300 dark:bg-stone-700 rounded-full mx-auto mt-3 shrink-0" />
+        <div className="bg-white dark:bg-stone-900 flex items-center justify-between px-5 py-3.5 border-b border-stone-200 dark:border-stone-800 shrink-0">
+          <h2 id="receipt-modal-title" className="text-base font-bold text-stone-900 dark:text-stone-100">
             Pratinjau Bukti Pembayaran
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
@@ -202,27 +202,29 @@ export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintM
         </div>
 
         <div className="p-4 space-y-3 overflow-y-auto">
-          <div className="rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-xs">
+          <div className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-white overflow-hidden shadow-xs">
             <ReceiptContent receipt={receipt} storeName={storeName} />
           </div>
 
           {/* KONEKSI PRINTER THERMAL BLUETOOTH */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-3.5 space-y-2.5">
+          <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Bluetooth
                   className={`w-4 h-4 shrink-0 ${
-                    printer.connected ? 'text-emerald-700' : 'text-stone-500'
+                    printer.connected
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-stone-500 dark:text-stone-400'
                   }`}
                 />
-                <span className="text-xs font-bold text-stone-800 truncate">
+                <span className="text-xs font-bold text-stone-800 dark:text-stone-200 truncate">
                   {printer.connected
                     ? `Terhubung: ${printer.deviceName}`
                     : 'Printer Thermal Bluetooth'}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-1 p-0.5 bg-stone-100 rounded-lg shrink-0">
+              <div className="grid grid-cols-2 gap-1 p-0.5 bg-stone-100 dark:bg-stone-800 rounded-lg shrink-0">
                 {(['58mm', '80mm'] as const).map((size) => (
                   <button
                     key={size}
@@ -230,8 +232,8 @@ export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintM
                     onClick={() => printer.changePaperWidth(size)}
                     className={`min-h-[30px] px-2.5 rounded-md text-xs font-bold transition-colors ${
                       printer.paperWidth === size
-                        ? 'bg-white text-stone-900 shadow-xs'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-white dark:bg-stone-700 text-stone-900 dark:text-stone-100 shadow-xs'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
                     }`}
                   >
                     {size}
@@ -241,23 +243,23 @@ export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintM
             </div>
 
             {!printer.supported ? (
-              <p className="text-xs text-stone-500 leading-relaxed">
+              <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
                 Koneksi Bluetooth langsung tersedia di <strong>Google Chrome (Android / Laptop)</strong>. Di perangkat ini tetap bisa pakai tombol <strong>Print HP / PDF</strong>.
               </p>
             ) : printer.connected ? (
-              <div className="flex items-center justify-between gap-2 text-xs text-stone-600">
+              <div className="flex items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
                 <span>Siap cetak langsung ke kertas {printer.paperWidth}.</span>
                 <button
                   type="button"
                   onClick={printer.disconnect}
-                  className="text-xs font-semibold text-red-700 hover:text-red-800 px-2 py-1"
+                  className="text-xs font-semibold text-red-700 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 px-2 py-1"
                 >
                   Putuskan
                 </button>
               </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs text-stone-500">
+                <span className="text-xs text-stone-500 dark:text-stone-400">
                   {printer.lastDeviceName
                     ? `Terakhir: ${printer.lastDeviceName}`
                     : 'Nyalakan Bluetooth printer lalu hubungkan.'}
@@ -266,7 +268,7 @@ export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintM
                   type="button"
                   disabled={printer.busy}
                   onClick={() => printer.connect()}
-                  className="min-h-[36px] px-3 rounded-lg border border-stone-300 bg-stone-50 text-stone-800 text-xs font-bold hover:bg-stone-100 disabled:opacity-60"
+                  className="min-h-[36px] px-3 rounded-lg border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-800 dark:text-stone-100 text-xs font-bold hover:bg-stone-100 dark:hover:bg-stone-700 disabled:opacity-60"
                 >
                   {printer.busy ? 'Menghubungkan...' : 'Hubungkan Printer'}
                 </button>
@@ -274,12 +276,12 @@ export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintM
             )}
 
             {printer.error && (
-              <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+              <p className="text-xs font-semibold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-xl px-3 py-2">
                 {printer.error}
               </p>
             )}
             {printer.statusMsg && !printer.error && (
-              <p className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center gap-1.5">
+              <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3 py-2 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{printer.statusMsg}</span>
               </p>
@@ -287,11 +289,11 @@ export function ReceiptPrintModal({ receipt, storeName, onClose }: ReceiptPrintM
           </div>
         </div>
 
-        <div className="bg-white p-4 border-t border-stone-200 flex flex-wrap gap-2.5 shrink-0">
+        <div className="bg-white dark:bg-stone-900 p-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => window.print()}
-            className="min-h-[48px] px-4 rounded-xl border border-stone-300 text-stone-800 font-semibold text-sm hover:bg-stone-50 inline-flex items-center justify-center gap-2"
+            className="min-h-[48px] px-4 rounded-xl border border-stone-300 dark:border-stone-700 text-stone-800 dark:text-stone-100 font-semibold text-sm hover:bg-stone-50 dark:hover:bg-stone-800 inline-flex items-center justify-center gap-2"
           >
             <Printer className="w-4 h-4" />
             <span>Print HP / PDF</span>

@@ -52,21 +52,21 @@ export function CustomerFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-xs p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="customer-modal-title"
     >
-      <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 overflow-hidden">
-        <div className="sm:hidden w-10 h-1.5 bg-stone-300 rounded-full mx-auto mt-3" />
-        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100">
-          <h2 id="customer-modal-title" className="text-lg font-bold text-stone-900">
+      <div className="w-full sm:max-w-md bg-white dark:bg-stone-900 rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+        <div className="sm:hidden w-10 h-1.5 bg-stone-300 dark:bg-stone-700 rounded-full mx-auto mt-3" />
+        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-800">
+          <h2 id="customer-modal-title" className="text-lg font-bold text-stone-900 dark:text-stone-100">
             {initialCustomer ? 'Ubah Data Pelanggan' : 'Tambah Pelanggan Baru'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 hover:text-stone-800 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-800 dark:hover:text-stone-200 transition-colors"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
@@ -77,9 +77,9 @@ export function CustomerFormModal({
           <div>
             <label
               htmlFor="cust-nickname"
-              className="block text-sm font-semibold text-stone-800 mb-1.5"
+              className="block text-sm font-semibold text-stone-800 dark:text-stone-200 mb-1.5"
             >
-              Nama panggilan <span className="text-red-600">*</span>
+              Nama panggilan <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <input
               id="cust-nickname"
@@ -91,17 +91,17 @@ export function CustomerFormModal({
                 setError('');
               }}
               placeholder="Contoh: Bu Siti, Pak Eko"
-              className="w-full min-h-[48px] px-4 rounded-xl border border-stone-300 bg-white text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+              className="w-full min-h-[48px] px-4 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-base text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
             />
-            {error && <p className="mt-1.5 text-sm font-medium text-red-600">{error}</p>}
+            {error && <p className="mt-1.5 text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
           </div>
 
           <div>
             <label
               htmlFor="cust-wa"
-              className="block text-sm font-semibold text-stone-800 mb-1.5"
+              className="block text-sm font-semibold text-stone-800 dark:text-stone-200 mb-1.5"
             >
-              Nomor WhatsApp <span className="font-normal text-stone-500">(opsional)</span>
+              Nomor WhatsApp <span className="font-normal text-stone-500 dark:text-stone-400">(opsional)</span>
             </label>
             <input
               id="cust-wa"
@@ -110,9 +110,9 @@ export function CustomerFormModal({
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
               placeholder="Contoh: 081234567890"
-              className="w-full min-h-[48px] px-4 rounded-xl border border-stone-300 bg-white text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 tabular-nums"
+              className="w-full min-h-[48px] px-4 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-base text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 tabular-nums"
             />
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               Dipakai supaya gampang kirim pesan tagihan lewat WhatsApp.
             </p>
           </div>
@@ -120,12 +120,12 @@ export function CustomerFormModal({
           <div>
             <label
               htmlFor="cust-limit"
-              className="block text-sm font-semibold text-stone-800 mb-1.5"
+              className="block text-sm font-semibold text-stone-800 dark:text-stone-200 mb-1.5"
             >
-              Batas kasbon <span className="font-normal text-stone-500">(opsional)</span>
+              Batas kasbon <span className="font-normal text-stone-500 dark:text-stone-400">(opsional)</span>
             </label>
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-stone-500">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-stone-500 dark:text-stone-400">
                 Rp
               </span>
               <input
@@ -135,11 +135,11 @@ export function CustomerFormModal({
                 value={creditLimitInput ? new Intl.NumberFormat('id-ID').format(limitNumber) : ''}
                 onChange={(e) => setCreditLimitInput(e.target.value.replace(/\D/g, ''))}
                 placeholder="Kosongkan jika tanpa batas"
-                className="w-full min-h-[48px] pl-11 pr-4 rounded-xl border border-stone-300 bg-white text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 tabular-nums"
+                className="w-full min-h-[48px] pl-11 pr-4 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-base text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 tabular-nums"
               />
             </div>
             {limitNumber > 0 && (
-              <p className="mt-1 text-xs text-stone-600">
+              <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
                 Aplikasi akan memberi peringatan kalau total kasbon lewat{' '}
                 <span className="font-semibold tabular-nums">{formatRupiah(limitNumber)}</span>.
               </p>
@@ -150,7 +150,7 @@ export function CustomerFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-full sm:w-auto min-h-[48px] px-5 rounded-xl border border-stone-300 text-stone-700 font-semibold text-base hover:bg-stone-50 transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto min-h-[48px] px-5 rounded-xl border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 font-semibold text-base hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors whitespace-nowrap"
             >
               Batal
             </button>

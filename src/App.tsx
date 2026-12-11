@@ -9,6 +9,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useTheme } from './hooks/useTheme';
 import { DataModal } from './components/DataModal';
 import { HomeView, LOGO_SRC } from './components/HomeView';
 import { KasbonView } from './components/KasbonView';
@@ -31,6 +32,13 @@ import {
   StoreState,
   Transaction,
 } from './types';
+import {
+  getAvailableCategories,
+  isDefaultCategory,
+  normalizeCategoryName,
+  resolveCanonicalCategory,
+  resolveProductCategory,
+} from './utils/categories';
 import { generateId } from './utils/format';
 import {
   clearStoreStorage,
@@ -53,6 +61,7 @@ export default function App() {
   const [headerLogoError, setHeaderLogoError] = useState(false);
   const [printableReceipt, setPrintableReceipt] = useState<PrintableReceipt | null>(null);
   const isOnline = useOnlineStatus();
+  const { preference: themePreference, setPreference: setThemePreference } = useTheme();
 
   useEffect(() => {
     saveStore(store);
@@ -149,17 +158,40 @@ export default function App() {
     }));
   }
 
+  function registerCustomCategory(
+    existingCustom: string[] = [],
+    categoryName: string | undefined
+  ): string[] {
+    if (!categoryName) return existingCustom;
+    const cleaned = normalizeCategoryName(categoryName);
+    if (!cleaned || isDefaultCategory(cleaned)) return existingCustom;
+    const exists = existingCustom.some(
+      (c) => c.toLowerCase() === cleaned.toLowerCase()
+    );
+    return exists ? existingCustom : [...existingCustom, cleaned];
+  }
+
   function handleAddProduct(data: {
     name: string;
+    category?: string;
     price: number;
     costPrice?: number;
     stock: number;
     barcode?: string;
     imageDataUrl?: string;
   }): Product {
+    const existingAll = getAvailableCategories(
+      store.products,
+      store.customCategories
+    );
+    const resolvedCategory = data.category
+      ? resolveCanonicalCategory(data.category, existingAll)
+      : resolveProductCategory({ name: data.name });
+
     const newProduct: Product = {
       id: generateId('prod'),
       name: data.name,
+      category: resolvedCategory,
       price: data.price,
       costPrice: data.costPrice,
       stock: Math.max(0, data.stock),
@@ -168,6 +200,10 @@ export default function App() {
     };
     setStore((prev) => ({
       ...prev,
+      customCategories: registerCustomCategory(
+        prev.customCategories,
+        resolvedCategory
+      ),
       products: [...prev.products, newProduct],
     }));
     return newProduct;
@@ -177,6 +213,7 @@ export default function App() {
     productId: string,
     data: {
       name: string;
+      category?: string;
       price: number;
       costPrice?: number;
       stock: number;
@@ -184,22 +221,37 @@ export default function App() {
       imageDataUrl?: string;
     }
   ) {
-    setStore((prev) => ({
-      ...prev,
-      products: prev.products.map((p) =>
-        p.id === productId
-          ? {
-              ...p,
-              name: data.name,
-              price: data.price,
-              costPrice: data.costPrice,
-              stock: Math.max(0, data.stock),
-              barcode: data.barcode,
-              imageDataUrl: data.imageDataUrl,
-            }
-          : p
-      ),
-    }));
+    setStore((prev) => {
+      const existingAll = getAvailableCategories(
+        prev.products,
+        prev.customCategories
+      );
+      const resolvedCategory = data.category
+        ? resolveCanonicalCategory(data.category, existingAll)
+        : resolveProductCategory({ name: data.name });
+
+      return {
+        ...prev,
+        customCategories: registerCustomCategory(
+          prev.customCategories,
+          resolvedCategory
+        ),
+        products: prev.products.map((p) =>
+          p.id === productId
+            ? {
+                ...p,
+                name: data.name,
+                category: resolvedCategory,
+                price: data.price,
+                costPrice: data.costPrice,
+                stock: Math.max(0, data.stock),
+                barcode: data.barcode,
+                imageDataUrl: data.imageDataUrl,
+              }
+            : p
+        ),
+      };
+    });
   }
 
   function handleQuickRestock(productId: string, delta: number) {
@@ -268,9 +320,9 @@ export default function App() {
 
   return (
     <>
-      <div className="no-print min-h-screen bg-[#F6F7F6] text-stone-900 pb-20 md:pb-10">
+      <div className="no-print min-h-screen bg-[#F6F7F6] dark:bg-stone-950 text-stone-900 dark:text-stone-100 pb-20 md:pb-10 transition-colors">
         {/* TOP BAR (Compact 48px on mobile, 3-zone contract on desktop) */}
-      <header className="sticky top-0 z-30 h-12 md:h-16 bg-white/95 backdrop-blur-md border-b border-stone-200/80">
+      <header className="sticky top-0 z-30 h-12 md:h-16 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
           <button
             type="button"
@@ -295,7 +347,7 @@ export default function App() {
 
           <nav
             aria-label="Menu utama"
-            className="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-600"
+            className="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-600 dark:text-stone-400"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
@@ -306,8 +358,8 @@ export default function App() {
                   onClick={() => setActiveTab(item.id)}
                   className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'border-emerald-700 text-emerald-800'
-                      : 'border-transparent hover:text-stone-900'
+                      ? 'border-emerald-700 dark:border-emerald-400 text-emerald-800 dark:text-emerald-300'
+                      : 'border-transparent hover:text-stone-900 dark:hover:text-stone-100'
                   }`}
                 >
                   {item.label}
@@ -320,7 +372,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDataModalOpen(true)}
-              className="min-h-[38px] md:min-h-[42px] px-3.5 md:px-4 rounded-xl bg-stone-900 text-white text-xs sm:text-sm font-semibold hover:bg-stone-800 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              className="min-h-[38px] md:min-h-[42px] px-3.5 md:px-4 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs sm:text-sm font-semibold hover:bg-stone-800 dark:hover:bg-stone-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <Database className="w-4 h-4 shrink-0" />
               <span>Backup &amp; Data</span>
@@ -332,8 +384,8 @@ export default function App() {
       {/* MAIN CONTENT */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
         {!isOnline && (
-          <div className="mb-4 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm font-semibold flex items-center gap-2">
-            <WifiOff className="w-4 h-4 text-amber-700 shrink-0" />
+          <div className="mb-4 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-950 dark:text-amber-100 text-xs sm:text-sm font-semibold flex items-center gap-2">
+            <WifiOff className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
             <span>
               Mode Offline — Aplikasi &amp; catatan tetap berjalan normal di HP ini.
             </span>
@@ -346,6 +398,8 @@ export default function App() {
             transactions={store.transactions}
             kasbonPayments={store.kasbonPayments}
             isStoreEmpty={isStoreEmpty}
+            themePreference={themePreference}
+            onChangeTheme={setThemePreference}
             onUpdateStoreName={handleUpdateStoreName}
             onGoToKasir={() => setActiveTab('kasir')}
             onGoToKasbon={() => setActiveTab('kasbon')}
@@ -375,6 +429,7 @@ export default function App() {
             storeName={displayStoreName}
             qrisImageDataUrl={store.qrisImageDataUrl}
             products={store.products}
+            customCategories={store.customCategories}
             customers={store.customers}
             transactions={store.transactions}
             kasbonPayments={store.kasbonPayments}
@@ -392,6 +447,7 @@ export default function App() {
         {activeTab === 'produk' && (
           <ProdukView
             products={store.products}
+            customCategories={store.customCategories}
             onAddProduct={handleAddProduct}
             onUpdateProduct={handleUpdateProduct}
             onQuickRestock={handleQuickRestock}
@@ -414,7 +470,7 @@ export default function App() {
       {/* MOBILE BOTTOM TAB BAR (h-14 = 56px, compact thumb zone) */}
       <nav
         aria-label="Navigasi bawah"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-stone-200 grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 grid grid-cols-5 items-center"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -425,7 +481,9 @@ export default function App() {
               type="button"
               onClick={() => setActiveTab(item.id)}
               className={`h-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                isActive ? 'text-emerald-700' : 'text-stone-500 hover:text-stone-800'
+                isActive
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
               }`}
             >
               <Icon className="w-5 h-5" strokeWidth={isActive ? 2.4 : 2} />
@@ -443,6 +501,8 @@ export default function App() {
         storeName={displayStoreName}
         qrisImageDataUrl={store.qrisImageDataUrl}
         store={store}
+        themePreference={themePreference}
+        onChangeTheme={setThemePreference}
         onClose={() => setDataModalOpen(false)}
         onUpdateStoreName={handleUpdateStoreName}
         onUpdateQrisImage={handleUpdateQrisImage}

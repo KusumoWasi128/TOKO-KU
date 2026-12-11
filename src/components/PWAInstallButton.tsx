@@ -33,35 +33,35 @@ export function PWAInstallButton({ showFallbackInfo = false }: PWAInstallButtonP
         <button
           type="button"
           onClick={() => setShowGuide(true)}
-          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-800 font-semibold text-sm hover:bg-stone-50 transition-colors flex items-center justify-center gap-2"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-100 font-semibold text-sm hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors flex items-center justify-center gap-2"
         >
-          <Smartphone className="w-4 h-4 text-[#48164B] shrink-0" />
+          <Smartphone className="w-4 h-4 text-[#48164B] dark:text-purple-300 shrink-0" />
           <span>{isIOS ? 'Cara Pasang di iPhone / iPad' : 'Cara Pasang di HP (Offline)'}</span>
         </button>
 
         {showGuide && (
           <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-xs p-0 sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="pwa-guide-title"
           >
-            <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 overflow-hidden">
-              <div className="sm:hidden w-10 h-1.5 bg-stone-300 rounded-full mx-auto mt-3" />
-              <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100">
-                <h3 id="pwa-guide-title" className="text-lg font-bold text-stone-900">
+            <div className="w-full sm:max-w-md bg-white dark:bg-stone-900 rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+              <div className="sm:hidden w-10 h-1.5 bg-stone-300 dark:bg-stone-700 rounded-full mx-auto mt-3" />
+              <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-800">
+                <h3 id="pwa-guide-title" className="text-lg font-bold text-stone-900 dark:text-stone-100">
                   Pasang Toko Ku di HP
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowGuide(false)}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
                   aria-label="Tutup"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="p-5 space-y-3 text-sm text-stone-700 leading-relaxed">
+              <div className="p-5 space-y-3 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
                 {isIOS ? (
                   <>
                     <p>
@@ -90,7 +90,7 @@ export function PWAInstallButton({ showFallbackInfo = false }: PWAInstallButtonP
                     </p>
                   </>
                 )}
-                <p className="text-xs text-stone-500 pt-1">
+                <p className="text-xs text-stone-500 dark:text-stone-400 pt-1">
                   Setelah terpasang, Toko Ku bisa dibuka langsung dari ikon di layar HP dan tetap
                   berjalan walau internet mati (offline).
                 </p>

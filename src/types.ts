@@ -5,6 +5,7 @@ export type PaymentMethod = 'tunai' | 'qris' | 'kasbon';
 export interface Product {
   id: string;
   name: string;
+  category?: string;
   price: number;
   costPrice?: number;
   stock: number;
@@ -53,6 +54,7 @@ export interface KasbonPayment {
 export interface StoreState {
   storeName?: string;
   qrisImageDataUrl?: string;
+  customCategories?: string[];
   products: Product[];
   customers: Customer[];
   transactions: Transaction[];

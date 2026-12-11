@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Edit3, RefreshCw, ShoppingCart, Sparkles, Wallet } from 'lucide-react';
+import {
+  Check,
+  Edit3,
+  Monitor,
+  Moon,
+  RefreshCw,
+  ShoppingCart,
+  Sparkles,
+  Sun,
+  Wallet,
+} from 'lucide-react';
+import { ThemePreference } from '../hooks/useTheme';
 import { Customer, KasbonPayment, Transaction } from '../types';
 import { formatRupiah } from '../utils/format';
 import { computeCustomerSummaries } from '../utils/kasbon';
@@ -86,6 +97,8 @@ interface HomeViewProps {
   transactions: Transaction[];
   kasbonPayments: KasbonPayment[];
   isStoreEmpty: boolean;
+  themePreference: ThemePreference;
+  onChangeTheme: (pref: ThemePreference) => void;
   onUpdateStoreName: (name: string) => void;
   onGoToKasir: () => void;
   onGoToKasbon: () => void;
@@ -98,6 +111,8 @@ export function HomeView({
   transactions,
   kasbonPayments,
   isStoreEmpty,
+  themePreference,
+  onChangeTheme,
   onUpdateStoreName,
   onGoToKasir,
   onGoToKasbon,
@@ -197,7 +212,7 @@ export function HomeView({
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       {/* KARTU UTAMA: LOGO TOKO KU + JAM & TANGGAL */}
-      <section className="bg-white rounded-3xl border border-stone-200/90 overflow-hidden shadow-xs">
+      <section className="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/90 dark:border-stone-800 overflow-hidden shadow-xs">
         <div className="bg-[#48164B] px-6 py-7 sm:py-8 flex flex-col items-center justify-center text-center">
           {!logoError ? (
             <img
@@ -234,7 +249,7 @@ export function HomeView({
                   value={draftName}
                   onChange={(e) => setDraftName(e.target.value)}
                   placeholder="Nama warung / toko Anda"
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-stone-300 bg-white text-center sm:text-left text-base font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-center sm:text-left text-base font-bold text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600"
                 />
                 <div className="flex gap-2 shrink-0">
                   <button
@@ -243,7 +258,7 @@ export function HomeView({
                       setDraftName(storeName);
                       setEditingName(false);
                     }}
-                    className="min-h-[44px] px-3.5 rounded-xl border border-stone-300 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+                    className="min-h-[44px] px-3.5 rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-800"
                   >
                     Batal
                   </button>
@@ -258,7 +273,7 @@ export function HomeView({
               </form>
             ) : (
               <div className="inline-flex flex-wrap items-center justify-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-stone-900">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-stone-100">
                   {storeName}
                 </h1>
                 <button
@@ -267,7 +282,7 @@ export function HomeView({
                     setDraftName(storeName);
                     setEditingName(true);
                   }}
-                  className="min-h-[36px] px-2.5 rounded-lg border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50 hover:text-stone-900 inline-flex items-center gap-1"
+                  className="min-h-[36px] px-2.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white inline-flex items-center gap-1"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Ganti nama warung</span>
@@ -276,11 +291,11 @@ export function HomeView({
             )}
           </div>
 
-          <div className="space-y-1.5 pt-1 border-t border-stone-100">
-            <p className="text-4xl sm:text-5xl font-extrabold tracking-tight text-stone-900 tabular-nums">
+          <div className="space-y-1.5 pt-1 border-t border-stone-100 dark:border-stone-800">
+            <p className="text-4xl sm:text-5xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100 tabular-nums">
               {timeFormatted}
             </p>
-            <p className="text-base sm:text-lg font-semibold text-stone-600 capitalize">
+            <p className="text-base sm:text-lg font-semibold text-stone-600 dark:text-stone-400 capitalize">
               {dateFormatted}
             </p>
           </div>
@@ -288,16 +303,16 @@ export function HomeView({
       </section>
 
       {/* KARTU PENGINGAT (MUNCUL RANDOM SETIAP 10 MENIT) */}
-      <section className="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 space-y-4">
+      <section className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/90 dark:border-stone-800 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
+          <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-400">
             <Sparkles className="w-4 h-4 shrink-0" />
             <span>Pengingat Harian</span>
           </div>
           <button
             type="button"
             onClick={handleManualShuffle}
-            className="min-h-[40px] px-3 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50 hover:text-stone-900 inline-flex items-center gap-1.5 transition-colors"
+            className="min-h-[40px] px-3 rounded-xl border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white inline-flex items-center gap-1.5 transition-colors"
             title="Ganti pengingat"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -305,11 +320,11 @@ export function HomeView({
           </button>
         </div>
 
-        <blockquote className="text-lg sm:text-xl font-bold text-stone-900 leading-relaxed [text-wrap:balance]">
+        <blockquote className="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100 leading-relaxed [text-wrap:balance]">
           “{REMINDERS[reminderState.index]}”
         </blockquote>
 
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-stone-500 dark:text-stone-400">
           Pengingat berganti acak otomatis setiap 10 menit sekali.
         </p>
       </section>
@@ -335,25 +350,27 @@ export function HomeView({
         <button
           type="button"
           onClick={onGoToKasbon}
-          className="min-h-[76px] p-5 rounded-2xl bg-white border border-stone-200/90 text-stone-900 text-left hover:bg-stone-50 active:scale-[0.99] transition-all flex items-center justify-between gap-4"
+          className="min-h-[76px] p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 text-left hover:bg-stone-50 dark:hover:bg-stone-800/80 active:scale-[0.99] transition-all flex items-center justify-between gap-4"
         >
           <div className="min-w-0">
             <p className="text-lg font-extrabold">Lihat Kasbon</p>
-            <p className="text-xs text-stone-600 mt-0.5 tabular-nums truncate">
+            <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5 tabular-nums truncate">
               Belum dibayar: {formatRupiah(totalUnpaid)} ({unpaidCustomers.length} orang)
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0">
             <Wallet className="w-5 h-5" />
           </div>
         </button>
       </section>
 
       {isStoreEmpty && (
-        <section className="bg-white rounded-2xl border border-stone-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <section className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/90 dark:border-stone-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-bold text-stone-900">Data toko masih kosong</p>
-            <p className="text-xs text-stone-600 mt-0.5">
+            <p className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              Data toko masih kosong
+            </p>
+            <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
               Ingin langsung mencoba fitur kasir, kasbon, dan rekap dengan contoh barang?
             </p>
           </div>
@@ -367,6 +384,42 @@ export function HomeView({
           </button>
         </section>
       )}
+
+      {/* OPSI TEMA TAMPILAN (OPSIONAL — DEFAULT IKUT PENGATURAN HP) */}
+      <section className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/90 dark:border-stone-800 p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-stone-900 dark:text-stone-100">Tampilan Layar</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">
+            Otomatis mengikuti tema HP Anda, atau pilih manual sesuai kenyamanan.
+          </p>
+        </div>
+        <div className="grid grid-cols-3 gap-1 p-1 bg-stone-100 dark:bg-stone-800 rounded-xl shrink-0">
+          {(
+            [
+              { id: 'system', label: 'Ikut HP', Icon: Monitor },
+              { id: 'light', label: 'Terang', Icon: Sun },
+              { id: 'dark', label: 'Gelap', Icon: Moon },
+            ] as const
+          ).map(({ id, label, Icon }) => {
+            const active = themePreference === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onChangeTheme(id)}
+                className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-white dark:bg-stone-700 text-stone-900 dark:text-stone-100 shadow-xs'
+                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       <PWAInstallButton />
     </div>

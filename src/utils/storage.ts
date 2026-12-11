@@ -1,5 +1,10 @@
 import { createSampleData } from '../data/sampleData';
 import { StoreBackupFile, StoreState } from '../types';
+import {
+  isDefaultCategory,
+  normalizeCategoryName,
+  resolveProductCategory,
+} from './categories';
 
 const STORAGE_KEY = 'tokoku_store_v1';
 const SEEDED_KEY = 'tokoku_seeded_v1';
@@ -7,11 +12,28 @@ const SAMPLE_RESTORED_KEY = 'tokoku_sample_restored_v2';
 
 export const EMPTY_STORE: StoreState = {
   storeName: 'Toko Ku',
+  customCategories: [],
   products: [],
   customers: [],
   transactions: [],
   kasbonPayments: [],
 };
+
+function sanitizeCustomCategories(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const cleaned = normalizeCategoryName(item);
+    if (!cleaned || isDefaultCategory(cleaned)) continue;
+    const lower = cleaned.toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    result.push(cleaned);
+  }
+  return result;
+}
 
 function isValidStoreShape(raw: unknown): raw is StoreState {
   if (!raw || typeof raw !== 'object') return false;
@@ -48,7 +70,14 @@ export function loadInitialStore(): StoreState {
     const alreadyRestored = localStorage.getItem(SAMPLE_RESTORED_KEY);
 
     if (parsed && (hasAnyStoreData(parsed) || (alreadySeeded && alreadyRestored))) {
-      return parsed;
+      return {
+        ...parsed,
+        customCategories: sanitizeCustomCategories(parsed.customCategories),
+        products: parsed.products.map((p) => ({
+          ...p,
+          category: resolveProductCategory(p),
+        })),
+      };
     }
 
     if (!alreadySeeded || !alreadyRestored) {
@@ -97,6 +126,7 @@ export function createBackupPayload(state: StoreState): StoreBackupFile {
     exportedAt: new Date().toISOString(),
     storeName: state.storeName?.trim() || 'Toko Ku',
     qrisImageDataUrl: state.qrisImageDataUrl,
+    customCategories: sanitizeCustomCategories(state.customCategories),
     products: state.products,
     customers: state.customers,
     transactions: state.transactions,
@@ -119,7 +149,11 @@ export function parseBackupFile(text: string): StoreState {
       parsed.qrisImageDataUrl.startsWith('data:image/')
         ? parsed.qrisImageDataUrl
         : undefined,
-    products: parsed.products,
+    customCategories: sanitizeCustomCategories(parsed.customCategories),
+    products: parsed.products.map((p) => ({
+      ...p,
+      category: resolveProductCategory(p),
+    })),
     customers: parsed.customers,
     transactions: parsed.transactions,
     kasbonPayments: parsed.kasbonPayments,

@@ -146,24 +146,24 @@ export function BarcodeScannerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-xs p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="barcode-modal-title"
     >
-      <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 overflow-hidden">
-        <div className="sm:hidden w-10 h-1.5 bg-stone-300 rounded-full mx-auto mt-3" />
-        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100">
+      <div className="w-full sm:max-w-md bg-white dark:bg-stone-900 rounded-t-3xl sm:rounded-2xl shadow-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+        <div className="sm:hidden w-10 h-1.5 bg-stone-300 dark:bg-stone-700 rounded-full mx-auto mt-3" />
+        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-800">
           <div>
-            <h2 id="barcode-modal-title" className="text-lg font-bold text-stone-900">
+            <h2 id="barcode-modal-title" className="text-lg font-bold text-stone-900 dark:text-stone-100">
               {title}
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">{subtitle}</p>
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
             aria-label="Tutup kamera"
           >
             <X className="w-5 h-5" />
@@ -172,7 +172,7 @@ export function BarcodeScannerModal({
 
         <div className="p-5 space-y-4">
           {/* AREA KAMERA */}
-          <div className="rounded-2xl overflow-hidden bg-stone-950 border border-stone-200 min-h-[220px] flex flex-col items-center justify-center relative">
+          <div className="rounded-2xl overflow-hidden bg-stone-950 border border-stone-200 dark:border-stone-700 min-h-[220px] flex flex-col items-center justify-center relative">
             <div id={containerId} className="w-full" />
 
             {starting && !cameraError && (
@@ -196,7 +196,7 @@ export function BarcodeScannerModal({
           <form onSubmit={handleManualSubmit} className="space-y-2">
             <label
               htmlFor="manual-barcode-input"
-              className="flex items-center gap-1.5 text-xs font-semibold text-stone-600"
+              className="flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-400"
             >
               <Keyboard className="w-3.5 h-3.5" />
               <span>Atau ketik / pakai alat scanner USB di sini</span>
@@ -209,12 +209,12 @@ export function BarcodeScannerModal({
                 value={manualCode}
                 onChange={(e) => setManualCode(e.target.value)}
                 placeholder="Contoh: 8992761123456"
-                className="flex-1 min-h-[46px] px-3.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold text-stone-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                className="flex-1 min-h-[46px] px-3.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm font-semibold text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600"
               />
               <button
                 type="submit"
                 disabled={!manualCode.trim()}
-                className="min-h-[46px] px-4 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 disabled:bg-stone-200 disabled:text-stone-500 transition-colors whitespace-nowrap"
+                className="min-h-[46px] px-4 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 disabled:bg-stone-200 dark:disabled:bg-stone-800 disabled:text-stone-500 transition-colors whitespace-nowrap"
               >
                 Pakai Kode
               </button>
